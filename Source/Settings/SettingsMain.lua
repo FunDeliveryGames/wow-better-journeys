@@ -38,7 +38,7 @@ function BetterJourneys_CompartmentSetTooltipContent(tooltip)
     if InCombatLockdown() then
         GameTooltip_AddErrorLine(tooltip, _G["ERR_AFFECTING_COMBAT"], true)
     else
-        GameTooltip_AddNormalLine(tooltip, Lockit.UI_COMPARTMENT_DESCRIPTION_LEFT_CLICK, true)
+        -- GameTooltip_AddNormalLine(tooltip, Lockit.UI_COMPARTMENT_DESCRIPTION_LEFT_CLICK, true)
         GameTooltip_AddNormalLine(tooltip, Lockit.UI_COMPARTMENT_DESCRIPTION_RIGHT_CLICK, true)
     end
 end
@@ -81,7 +81,8 @@ function BetterJourneys_CompartmentOnClick(addonName, buttonName)
     end
 
     if buttonName == Definitions.ButtonAlias.leftClick then
-        BetterJourneys_CompartmentOpenJourneys()
+        -- TODO: find out how to open Journeys tab if Encounter Journal was closed on another tab.
+        -- BetterJourneys_CompartmentOpenJourneys()
     elseif buttonName == Definitions.ButtonAlias.rightClick then
         if not (Settings and Settings.OpenToCategory) then
             return
