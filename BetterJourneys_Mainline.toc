@@ -1,0 +1,55 @@
+## Interface: 120107
+## Version: v2026.12.1
+
+## Title: Better Journeys
+## Author: FunDeliveryGames
+## IconTexture: Interface\AddOns\BetterJourneys\Images\addon_icon
+## Notes: Improve Journeys tab to show more information about seasons, progress, and legacy reputations.
+## Category-enUS: Achievements
+
+## AddonCompartmentFuncOnEnter: BetterJourneys_CompartmentOnEnter
+## AddonCompartmentFuncOnLeave: BetterJourneys_CompartmentOnLeave
+## AddonCompartmentFunc: BetterJourneys_CompartmentOnClick
+
+## LoadSavedVariablesFirst: 1
+## SavedVariables: BetterJourneysAccountData
+## SavedVariablesPerCharacter: BetterJourneysCharacterData
+
+## OptionalDeps: TomTom, MapPinEnhanced, ElvUI, EllesmereUI
+
+## X-Category: Achievements
+## X-Curse-Project-ID: TBD
+## X-WoWI-ID: TBD
+## X-Wago-ID: TBD
+## X-Website: https://github.com/FunDeliveryGames/wow-better-journeys
+
+# Libs (order matters!)
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibResetTracker-1.0\LibResetTracker-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+# Core
+Source\Core\Include.xml
+
+# Localization
+Locale\Lockit.xml
+
+# Data
+Data\Include.xml
+
+# Services
+Source\Services\Include.xml
+
+# Utility
+Source\Utility\Include.xml
+
+# Settings
+Source\Settings\Include.xml
+
+# Modules
+Source\Modules\EJExtension\Include.xml
+
+# Addon init. Should be the last one here.
+Source\Bootstrap.lua

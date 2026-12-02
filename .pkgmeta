@@ -1,0 +1,17 @@
+package-as: BetterJourneys
+ignore:
+  - .vscode #folder
+  - .git #folder
+  - .github #folder
+  - .claude #folder
+  - Releases #folder
+  - Release Notes #folder
+  - Tests #folder
+  - .gitignore
+  - README.md
+  - LICENSE
+  - CHANGELOG.md
+  - update_addon.ps1
+  - pack_addon_mainline.ps1
+  - SharedAnnotations.lua
+  - format-style
