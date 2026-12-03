@@ -6,8 +6,6 @@ local BetterJourneys = AddonTbl.BetterJourneys
 local Logger = BetterJourneys.Logger
 ---@type Config
 local Config = BetterJourneys.Config
----@type BetterJourneysAccountData
-local AccSaveData = BetterJourneysAccountData
 
 --#region Constants
 
@@ -34,7 +32,7 @@ local function OnAddonLoaded()
 
     -- Before any frame is created. Also waits for PLAYER_LOGIN to give up a suite that never reports ready.
     BetterJourneys.UISkin:Init({
-        savedVariables = AccSaveData,
+        savedVariables = BetterJourneysAccountData,
         saveKey = UI_SKIN_SAVE_KEY,
         defaultEnabled = Config.DEFAULT_ACCOUNT_DATA[UI_SKIN_SAVE_KEY],
         log = function(message)

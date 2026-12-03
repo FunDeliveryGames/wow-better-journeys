@@ -48,12 +48,12 @@ Lockit.UI_COMPARTMENT_DESCRIPTION_RIGHT_CLICK = "|cnGREEN_FONT_COLOR:Right Click
 -- Settings
 
 Lockit.UI_SETTINGS_SECTION_TITLE_ACCOUNT = "Account-Wide"
-Lockit.UI_SETTING_WAYPOINT_TRACKING_TYPE_TOOLTIP_TOMTOM_UNAVAILABLE_FORMAT = "%s %s."
 Lockit.UI_SETTING_MINIMAP_ICON_NAME = "Show Minimap Icon"
 Lockit.UI_SETTING_MINIMAP_ICON_TOOLTIP = "Display a minimap icon. It can be clicked to open the Journeys tab."
 Lockit.UI_SETTING_UI_SKIN_NAME = "Match UI AddOn Style"
 Lockit.UI_SETTING_UI_SKIN_TOOLTIP_START = "Restyle the addon's windows and buttons to match a supported UI AddOn:"
 Lockit.UI_SETTING_UI_SKIN_TOOLTIP_SUITE_FORMAT = "   • %s" -- `%s`: name of the UI AddOn, e.g. ElvUI. Keep the leading spaces and the bullet.
+Lockit.UI_SETTING_UI_SKIN_TOOLTIP_SUITE_UNAVAILABLE_FORMAT = "%s %s." -- 1st `%s`: the suite line above, 2nd `%s`: `UI_COMMON_MISSING_ADDON_TITLE`.
 Lockit.UI_SETTING_UI_SKIN_TOOLTIP_RELOAD = "|cnHIGHLIGHT_FONT_COLOR:Important:|r Turning this setting on/off takes effect only after reloading the UI!"
 
 Lockit.UI_SETTINGS_SECTION_TITLE_CHARACTER = "Character-Wide"

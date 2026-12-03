@@ -299,7 +299,7 @@ function AddonSettings:RegisterAccountSettings(category)
             end
 
             local unavailableLine = format(Lockit.UI_COMMON_MISSING_ADDON_TITLE, name)
-            return format(Lockit.UI_SETTING_WAYPOINT_TRACKING_TYPE_TOOLTIP_TOMTOM_UNAVAILABLE_FORMAT,
+            return format(Lockit.UI_SETTING_UI_SKIN_TOOLTIP_SUITE_UNAVAILABLE_FORMAT,
                 _G["DISABLED_FONT_COLOR"]:WrapTextInColorCode(line),
                 _G["WARNING_FONT_COLOR"]:WrapTextInColorCode(unavailableLine))
         end
