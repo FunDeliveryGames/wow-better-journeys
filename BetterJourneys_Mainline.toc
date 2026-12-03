@@ -15,12 +15,12 @@
 ## SavedVariables: BetterJourneysAccountData
 ## SavedVariablesPerCharacter: BetterJourneysCharacterData
 
-## OptionalDeps: TomTom, MapPinEnhanced, ElvUI, EllesmereUI
+## OptionalDeps: ElvUI, EllesmereUI
 
 ## X-Category: Achievements
-## X-Curse-Project-ID: TBD
-## X-WoWI-ID: TBD
-## X-Wago-ID: TBD
+## X-Curse-Project-ID: 1846670
+# ## X-Wago-ID: TBD
+# ## X-WoWI-ID: TBD
 ## X-Website: https://github.com/FunDeliveryGames/wow-better-journeys
 
 # Libs (order matters!)
