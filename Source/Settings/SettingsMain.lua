@@ -193,16 +193,82 @@ function AddonSettings:RegisterSetting(category, varKey, varTbl, defaultValue, d
     return setting
 end
 
+--#region Taint-safe rows
+
+-- Addon code must not leave taint where Blizzard's Settings code reads it: Blizzard's Social page rows then get
+-- their `C_Discord.IsUserOAuthed()` calls blocked (ADDON_ACTION_FORBIDDEN), blamed on this addon. Two ways it leaks:
+-- 1. The Settings search reads every row's `searchTags` and each matched row's `parentInitializer` without a taint
+--    guard. So never call `AddSearchTags`, `SetParentInitializer` or `CreateSettingsCheckboxWithButtonInitializer`.
+-- 2. Row frames are pooled by template. Setting up an addon row leaves tainted values on its frame, which a Blizzard
+--    row reusing the frame reads. So never use `Settings.CreateCheckbox`, `Settings.CreateDropdown`,
+--    `Settings.CreateSlider` or `CreateSettingsListSectionHeaderInitializer`: the helpers below build the same rows
+--    from the private templates in `SettingsControlTemplates.xml`, which get their own pools.
+--    A new row type needs its own private template there and a helper here.
+
+---@enum (key) RowTemplate
+local ROW_TEMPLATE = {
+    sectionHeader = "BetterJourneysSettingsListSectionHeaderTemplate",
+    checkbox = "BetterJourneysSettingsCheckboxControlTemplate",
+    checkboxWithButton = "BetterJourneysSettingsCheckboxWithButtonControlTemplate",
+}
+
+--- Same as `CreateSettingsListSectionHeaderInitializer` + registration.
+---@param category table
+---@param name string
+---@return table
+local function AddSectionHeader(category, name)
+    local initializer = Settings.CreateElementInitializer(ROW_TEMPLATE.sectionHeader, { name = name })
+    Settings.RegisterInitializer(category, initializer)
+
+    return initializer
+end
+
+--- Same as `Settings.CreateCheckbox`.
+---@param category table
+---@param setting table
+---@param tooltip string|function
+---@return table
+local function AddCheckbox(category, setting, tooltip)
+    assert(setting:GetVariableType() == "boolean")
+    local initializer = Settings.CreateControlInitializer(ROW_TEMPLATE.checkbox, setting, nil, tooltip)
+    Settings.RegisterInitializer(category, initializer)
+
+    return initializer
+end
+
+--- Same as Blizzard's `CreateSettingsCheckboxWithButtonInitializer` + registration, without its `AddSearchTags(buttonText)` call.
+--- The row stays searchable by the setting name, which Blizzard tags securely.
+---@param category table
+---@param setting table
+---@param buttonText string
+---@param buttonClick function
+---@param evaluateState function|nil
+---@param clickRequiresSet boolean
+---@param tooltip string|function
+---@return table
+local function AddCheckboxWithButton(category, setting, buttonText, buttonClick, evaluateState, clickRequiresSet, tooltip)
+    local data = Settings.CreateSettingInitializerData(setting, nil, tooltip)
+    data.buttonText = buttonText
+    data.OnButtonClick = buttonClick
+    data.OnEvaluateState = evaluateState
+    data.clickRequiresSet = clickRequiresSet
+
+    local initializer = Settings.CreateSettingInitializer(ROW_TEMPLATE.checkboxWithButton, data)
+    Settings.RegisterInitializer(category, initializer)
+
+    return initializer
+end
+--#endregion
+
 --- Accound-wide settings.
 ---@param self BetterJourneysSettings
 ---@param category table
----@param layout table
-function AddonSettings:RegisterAccountSettings(category, layout)
+function AddonSettings:RegisterAccountSettings(category)
     ---@type BetterJourneysAccountData
     local savedVarTbl = BetterJourneysAccountData
 
     --- Section header
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(Lockit.UI_SETTINGS_SECTION_TITLE_ACCOUNT))
+    AddSectionHeader(category, Lockit.UI_SETTINGS_SECTION_TITLE_ACCOUNT)
 
     -- Minimap Icon
     do
@@ -213,7 +279,7 @@ function AddonSettings:RegisterAccountSettings(category, layout)
             Lockit.UI_SETTING_MINIMAP_ICON_NAME, OnSettingChanged)
 
         local tooltip = Lockit.UI_SETTING_MINIMAP_ICON_TOOLTIP
-        Settings.CreateCheckbox(category, setting, tooltip)
+        AddCheckbox(category, setting, tooltip)
     end
 
     -- UI AddOns skin
@@ -254,34 +320,30 @@ function AddonSettings:RegisterAccountSettings(category, layout)
             C_UI.Reload()
         end
 
-        local initializer = CreateSettingsCheckboxWithButtonInitializer(setting,
-            _G["RELOADUI"], ReloadUI, nil, false, tooltip)
-        layout:AddInitializer(initializer)
+        AddCheckboxWithButton(category, setting, _G["RELOADUI"], ReloadUI, nil, false, tooltip)
     end
 end
 
 --- Character-wide settings.
 ---@param self BetterJourneysSettings
 ---@param category table
----@param layout table
-function AddonSettings:RegisterCharacterSettings(category, layout)
+function AddonSettings:RegisterCharacterSettings(category)
     ---@type BetterJourneysCharacterData
     local savedVarTbl = BetterJourneysCharacterData
 
     --- Section header
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(Lockit.UI_SETTINGS_SECTION_TITLE_CHARACTER))
+    AddSectionHeader(category, Lockit.UI_SETTINGS_SECTION_TITLE_CHARACTER)
 end
 
 --- Character-wide settings.
 ---@param self BetterJourneysSettings
 ---@param category table
----@param layout table
-function AddonSettings:RegisterDebugSettings(category, layout)
+function AddonSettings:RegisterDebugSettings(category)
     ---@type BetterJourneysAccountData
     local savedVarTbl = BetterJourneysAccountData
 
     --- Section header
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(_G["BINDING_HEADER_DEBUG"]))
+    AddSectionHeader(category, _G["BINDING_HEADER_DEBUG"])
 
     do
         local savedVarKey = "logsEnabled"
@@ -291,7 +353,7 @@ function AddonSettings:RegisterDebugSettings(category, layout)
             Lockit.UI_SETTING_LOGS_NAME, OnSettingChanged)
 
         local tooltip = Lockit.UI_SETTING_LOGS_TOOLTIP
-        Settings.CreateCheckbox(category, setting, tooltip)
+        AddCheckbox(category, setting, tooltip)
     end
 end
 
@@ -309,12 +371,12 @@ function AddonSettings:Init()
     end
 
     do
-        local options, layout = Settings.RegisterVerticalLayoutSubcategory(self.rootCategory, _G["OPTIONS"])
+        local options = Settings.RegisterVerticalLayoutSubcategory(self.rootCategory, _G["OPTIONS"])
         self.optionsCategory = options
 
-        self:RegisterAccountSettings(options, layout)
-        self:RegisterCharacterSettings(options, layout)
-        self:RegisterDebugSettings(options, layout)
+        self:RegisterAccountSettings(options)
+        self:RegisterCharacterSettings(options)
+        self:RegisterDebugSettings(options)
 
         Settings.RegisterAddOnCategory(options)
     end
